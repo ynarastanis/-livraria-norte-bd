@@ -39,5 +39,3 @@ Abra http://127.0.0.1:5050
 Para recriar a demonstração, use o botão na página inicial. Para repetir só a carga da homologação, use o botão em Homologação ou na Área de dados.
 
 Os testes das regras ficam em `testes/testar_regras.py`.
-
-O roteiro da apresentação está à parte, no arquivo `roteiro-apresentacao.pdf`.
