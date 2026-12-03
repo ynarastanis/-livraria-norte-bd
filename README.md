@@ -40,10 +40,4 @@ Para recriar a demonstração, use o botão na página inicial. Para repetir só
 
 Os testes das regras ficam em `testes/testar_regras.py`.
 
-## O que mostrar
-
-1. O script das dimensões e fatos. Ele cria só tabelas e índices. As views analíticas entram depois, no mesmo arquivo de banco.
-2. Uma view `vw_carga_*` e o botão que faz a carga.
-3. Os quatro efeitos dos triggers, no CRUD e na auditoria.
-4. Um relatório exportado.
-5. A curva de Pareto e a view que compara os dois bancos.
+O roteiro da apresentação está à parte, no arquivo `roteiro-apresentacao.pdf`.

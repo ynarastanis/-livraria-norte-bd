@@ -36,14 +36,6 @@
 </section>
 
 <section class="painel">
-  <h2>Roteiro da apresentação</h2>
-  <ol>
-    <li>Abra <a href="{{ url_for('entregavel') }}">o script entregável</a> e mostre que a homologação só tem dimensões e fato.</li>
-    <li>No <a href="{{ url_for('banco') }}">catálogo do banco</a>, abra uma view <code>vw_carga_*</code> e um trigger.</li>
-    <li>Carregue a homologação e compare as contagens dos dois bancos.</li>
-    <li>No CRUD, mude a cidade de um cliente, inclua um item e tente excluir um pedido faturado.</li>
-    <li>Monte um relatório e exporte. Feche na área de dados, na curva de Pareto.</li>
-  </ol>
   {% if ultima %}
     <p class="nota">Última carga: {{ ultima.executado_em|data_br }} · {{ ultima.linhas_fato }} linhas no fato.</p>
   {% endif %}
