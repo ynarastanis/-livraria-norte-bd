@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Script entregável{% endblock %}
+{% block conteudo %}
+<section class="painel">
+  <p class="nota">sql/homologacao/dimensoes_e_fatos.sql</p>
+  <h2>Dimensões e fato</h2>
+  <p>Este é o arquivo da modelagem dimensional. Ele cria o banco de homologação e não contém views, triggers nem carga. A alimentação fica nas views <code>vw_carga_*</code>.</p>
+  <pre>{{ texto }}</pre>
+</section>
+{% endblock %}

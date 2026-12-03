@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block titulo %}{{ meta.rotulo }}{% endblock %}
+{% block conteudo %}
+<section class="painel">
+  <h2>{{ 'Editar' if registro else meta.novo }}</h2>
+  <p class="nota">{{ meta.dica }}</p>
+  {% for erro in erros %}
+    <p class="flash erro">{{ erro }}</p>
+  {% endfor %}
+  <form method="post">
+    <div class="grade-campos">
+      {% for campo in meta.campos %}
+        {% if campo.somente_leitura and not registro %}
+        {% else %}
+          <label>{{ campo.rotulo }}
+            {% if campo.somente_leitura %}
+              <input value="{{ valores[campo.nome]|data_br if campo.tipo == 'datahora' else valores[campo.nome] }}" disabled>
+            {% elif campo.tipo == 'fk' %}
+              <select name="{{ campo.nome }}" required>
+                <option value="">Selecione</option>
+                {% for opcao in opcoes[campo.nome] %}
+                  <option value="{{ opcao.id }}" {{ 'selected' if valores[campo.nome]|string == opcao.id|string else '' }}>{{ opcao.rotulo }}</option>
+                {% endfor %}
+              </select>
+            {% elif campo.tipo == 'opcoes' %}
+              <select name="{{ campo.nome }}" required>
+                {% for opcao in campo.opcoes %}
+                  <option value="{{ opcao }}" {{ 'selected' if valores[campo.nome] == opcao else '' }}>{{ opcao }}</option>
+                {% endfor %}
+              </select>
+            {% elif campo.tipo == 'data' %}
+              <input type="date" name="{{ campo.nome }}" value="{{ valores[campo.nome] }}" {{ 'required' if campo.obrigatorio else '' }}>
+            {% elif campo.tipo in ('numero', 'moeda', 'desconto') %}
+              <input type="number" step="{{ '1' if campo.tipo == 'numero' else '0.01' }}" min="0" name="{{ campo.nome }}" value="{{ valores[campo.nome] }}" {{ 'required' if campo.obrigatorio else '' }}>
+            {% else %}
+              <input name="{{ campo.nome }}" value="{{ valores[campo.nome] }}" maxlength="{{ 2 if campo.tipo == 'uf' else 120 }}" {{ 'required' if campo.obrigatorio else '' }}>
+            {% endif %}
+          </label>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div class="acoes" style="margin-top: 16px;">
+      <button type="submit">Salvar</button>
+      <a class="botao secundario" href="{{ url_for('crud_lista', tabela=tabela) }}">Voltar</a>
+    </div>
+  </form>
+</section>
+{% if registro and tabela == 'pedido' %}
+  <section class="painel">
+    <div class="acoes">
+      <h2 style="margin: 0;">Itens</h2>
+      <a class="botao" href="{{ url_for('crud_novo', tabela='item_pedido', id_pedido=registro.id) }}">Incluir item</a>
+    </div>
+    <p>Total calculado pelo trigger: <strong>{{ registro.valor_total|moeda }}</strong></p>
+    <table>
+      <thead><tr><th>Livro</th><th class="num">Qtd</th><th class="num">Preço</th><th class="num">Desconto</th></tr></thead>
+      <tbody>
+        {% for item in itens %}
+          <tr>
+            <td><a href="{{ url_for('crud_editar', tabela='item_pedido', registro_id=item.id) }}">{{ item.titulo }}</a></td>
+            <td class="num">{{ item.quantidade }}</td>
+            <td class="num">{{ item.preco_unitario|moeda }}</td>
+            <td class="num">{{ item.desconto|desconto }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4">Pedido sem itens.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endif %}
+{% endblock %}

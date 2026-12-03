@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titulo %}Início{% endblock %}
+{% block conteudo %}
+<section class="painel">
+  <p class="nota">Assuntos da disciplina neste sistema: <strong>views</strong> e <strong>triggers</strong>.</p>
+  <ol class="fluxo">
+    <li><strong>Produção</strong><span>tabelas, triggers e views de carga</span></li>
+    <li><strong>Carga</strong><span>INSERT … SELECT a partir das views</span></li>
+    <li><strong>Homologação</strong><span>só dimensões e fato</span></li>
+    <li><strong>Área de dados</strong><span>views de venda, margem, Pareto e qualidade</span></li>
+  </ol>
+</section>
+
+<div class="kpis">
+  <div class="kpi"><span>Triggers</span><strong>{{ panorama.triggers }}</strong></div>
+  <div class="kpi"><span>Views</span><strong>{{ panorama.views }}</strong></div>
+  <div class="kpi"><span>Tabelas na produção</span><strong>{{ panorama.tabelas }}</strong></div>
+  <div class="kpi"><span>Tabelas na homologação</span><strong>{{ panorama.estrelas }}</strong></div>
+  <div class="kpi"><span>Pedidos</span><strong>{{ panorama.pedidos }}</strong></div>
+  <div class="kpi"><span>Linhas do fato</span><strong>{{ panorama.fatos }}</strong></div>
+</div>
+
+<section class="grade" style="margin-top: 16px;">
+  <a class="cartao" href="{{ url_for('homologacao') }}">
+    <strong>1. Produção e homologação</strong>
+    <span>Dois bancos. O entregável é só o script das dimensões e dos fatos. A homologação é carregada pelas views.</span>
+  </a>
+  <a class="cartao" href="{{ url_for('crud') }}">
+    <strong>2. CRUD e pesquisa</strong>
+    <span>Escolha a tabela, grave os dados e monte um relatório com os campos que quiser. Dá para exportar CSV e Excel.</span>
+  </a>
+  <a class="cartao" href="{{ url_for('dados') }}">
+    <strong>3. Área de dados</strong>
+    <span>Vendas, margem, curva ABC e a qualidade da carga. O painel só lê views.</span>
+  </a>
+</section>
+
+<section class="painel">
+  <h2>Roteiro da apresentação</h2>
+  <ol>
+    <li>Abra <a href="{{ url_for('entregavel') }}">o script entregável</a> e mostre que a homologação só tem dimensões e fato.</li>
+    <li>No <a href="{{ url_for('banco') }}">catálogo do banco</a>, abra uma view <code>vw_carga_*</code> e um trigger.</li>
+    <li>Carregue a homologação e compare as contagens dos dois bancos.</li>
+    <li>No CRUD, mude a cidade de um cliente, inclua um item e tente excluir um pedido faturado.</li>
+    <li>Monte um relatório e exporte. Feche na área de dados, na curva de Pareto.</li>
+  </ol>
+  {% if ultima %}
+    <p class="nota">Última carga: {{ ultima.executado_em|data_br }} · {{ ultima.linhas_fato }} linhas no fato.</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('restaurar') }}" onsubmit="return confirm('Isso apaga as alterações e recria a demonstração. Continuar?');">
+    <button class="secundario" type="submit">Restaurar demonstração</button>
+  </form>
+</section>
+{% endblock %}

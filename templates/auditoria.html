@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Auditoria{% endblock %}
+{% block conteudo %}
+<section class="painel">
+  <h2>Auditoria</h2>
+  <p>O trigger grava inclusão, alteração e exclusão. A operação VERSAO aparece quando a cidade do cliente muda. A carga de demonstração não entra aqui, para a lista mostrar o que for feito na apresentação.</p>
+  <p class="nota">{{ total }} registro(s){% if filtro %} em {{ filtro }}{% endif %}.</p>
+  <form method="get">
+    <label>Tabela
+      <select name="tabela" onchange="this.form.submit()">
+        <option value="">Todas</option>
+        {% for nome in tabelas %}
+          <option value="{{ nome }}" {{ 'selected' if nome == filtro else '' }}>{{ nome }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+  <div class="tabela-scroll">
+    <table>
+      <thead><tr><th>Quando</th><th>Tabela</th><th>Operação</th><th>Registro</th><th>Operador</th><th>Depois</th></tr></thead>
+      <tbody>
+        {% for linha in linhas %}
+          <tr>
+            <td>{{ linha.ocorrido_em|data_br }}</td>
+            <td>{{ linha.tabela }}</td>
+            <td>{{ linha.operacao }}</td>
+            <td>{{ linha.id_registro }}</td>
+            <td>{{ linha.usuario|limpo }}</td>
+            <td><code>{{ linha.dados_novos|limpo }}</code></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6">Nenhuma alteração auditada ainda. Faça uma edição no CRUD.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo %}Homologação{% endblock %}
+{% block conteudo %}
+<section class="painel">
+  <h2>Modelo estrela</h2>
+  <p>O grão de <code>fato_venda</code> é o item de pedido faturado. <code>dim_cliente</code> é SCD tipo 2: uma linha por versão, e a versão muda quando a cidade muda na produção.</p>
+  <div class="estrela">
+    <div class="dim">dim_tempo<br><strong>{{ contagens.dim_tempo }}</strong></div>
+    <div class="dim">dim_loja<br><strong>{{ contagens.dim_loja }}</strong></div>
+    <div class="dim">dim_funcionario<br><strong>{{ contagens.dim_funcionario }}</strong></div>
+    <div class="dim">dim_cliente<br><strong>{{ contagens.dim_cliente }}</strong><br><span class="suave">SCD tipo 2</span></div>
+    <div class="fato">fato_venda<br><strong>{{ contagens.fato_venda }}</strong><br>item faturado</div>
+    <div class="dim">dim_livro<br><strong>{{ contagens.dim_livro }}</strong></div>
+  </div>
+  <div class="acoes" style="margin-top: 16px;">
+    <form method="post" action="{{ url_for('homologacao_carregar') }}">
+      <input type="hidden" name="voltar" value="homologacao">
+      <button type="submit">Carregar pelas views</button>
+    </form>
+    <a class="botao secundario" href="{{ url_for('entregavel') }}">Abrir o script entregável</a>
+    <a class="botao secundario" href="{{ url_for('pesquisa', fonte='fato_venda') }}">Relatório do fato</a>
+  </div>
+  {% if ultima %}
+    <p class="nota">Última carga em {{ ultima.executado_em|data_br }}. {{ ultima.observacao }}</p>
+  {% endif %}
+</section>
+<section class="painel">
+  <h2>Conferência entre os bancos</h2>
+  <p class="nota">View <code>vw_qualidade_entre_bancos</code></p>
+  <div class="tabela-scroll">
+    <table>
+      <thead><tr><th>Verificação</th><th class="num">Produção</th><th class="num">Homologação</th><th class="num">Diferença</th><th>Situação</th></tr></thead>
+      <tbody>
+        {% for linha in qualidade %}
+          <tr>
+            <td>{{ linha.verificacao }}</td>
+            <td class="num">{{ linha.producao }}</td>
+            <td class="num">{{ linha.homologacao }}</td>
+            <td class="num">{{ linha.diferenca }}</td>
+            <td><span class="situacao {{ linha.situacao }}">{{ linha.situacao }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

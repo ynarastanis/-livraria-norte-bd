@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}{{ item.nome }}{% endblock %}
+{% block conteudo %}
+<section class="painel">
+  <p class="nota">{{ origem }} · {{ item.tipo }}</p>
+  <h2>{{ item.nome }}</h2>
+  {% if item.definicao and 'homologacao.' in item.definicao %}
+    <p>Esta view está na produção e lê o banco de homologação quando ele está anexado.</p>
+  {% endif %}
+  <pre>{{ item.definicao or 'Sem SQL armazenado.' }}</pre>
+  <p><a href="{{ url_for('banco') }}">Voltar ao catálogo</a></p>
+</section>
+{% endblock %}

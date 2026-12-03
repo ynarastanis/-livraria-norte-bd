@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}CRUD{% endblock %}
+{% block conteudo %}
+<section class="painel">
+  <h2>Cadastros</h2>
+  <p>O CRUD fala com o banco de produção. Dimensões e fatos não são editados aqui: eles nascem da carga.</p>
+</section>
+<div class="grade">
+  {% for nome, meta in tabelas.items() %}
+    <a class="cartao" href="{{ url_for('crud_lista', tabela=nome) }}">
+      <strong>{{ meta.rotulo }}</strong>
+      <span>{{ meta.dica }}</span>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

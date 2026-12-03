@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block titulo %}Área de dados{% endblock %}
+{% block conteudo %}
+<section class="painel">
+  <h2>Área de dados</h2>
+  <p>Análise em cima do modelo estrela e uma checagem de engenharia entre os dois bancos. Cada bloco lê uma view; o painel não recalcula as medidas.</p>
+  <div class="acoes">
+    <form method="post" action="{{ url_for('homologacao_carregar') }}">
+      <input type="hidden" name="voltar" value="dados">
+      <button type="submit">Recarregar homologação</button>
+    </form>
+    {% if ultima %}
+      <span class="nota">Carga de {{ ultima.executado_em|data_br }}</span>
+    {% endif %}
+    {% if not carga_ok %}
+      <span class="situacao divergente">produção e homologação divergiram</span>
+    {% endif %}
+  </div>
+</section>
+
+<div class="kpis">
+  <div class="kpi"><span>Receita · vw_resumo_vendas</span><strong>{{ resumo.receita|moeda }}</strong></div>
+  <div class="kpi"><span>Margem</span><strong>{{ resumo.margem|moeda }}</strong></div>
+  <div class="kpi"><span>Margem %</span><strong>{{ resumo.margem_percentual|pct }}</strong></div>
+  <div class="kpi"><span>Pedidos faturados</span><strong>{{ resumo.pedidos or 0 }}</strong></div>
+  <div class="kpi"><span>Classe A</span><strong>{{ classes.get('A', 0) }}</strong></div>
+  <div class="kpi"><span>Classe C</span><strong>{{ classes.get('C', 0) }}</strong></div>
+</div>
+
+<section class="painel">
+  <h2>Vendas por mês</h2>
+  <p class="nota">vw_vendas_mensais</p>
+  {% set ns = namespace(maximo=1) %}
+  {% for venda in vendas %}
+    {% if venda.receita and venda.receita > ns.maximo %}{% set ns.maximo = venda.receita %}{% endif %}
+  {% endfor %}
+  {% for venda in vendas %}
+    <div class="barra">
+      <span>{{ venda.nome_mes }} {{ venda.ano }}</span>
+      <div class="trilha"><div class="preenchimento" style="width: {{ ((venda.receita or 0) / ns.maximo * 100)|round(1) }}%"></div></div>
+      <strong>{{ venda.receita|moeda }}</strong>
+    </div>
+  {% else %}
+    <p>Sem vendas na homologação.</p>
+  {% endfor %}
+</section>
+
+<section class="painel">
+  <h2>Margem por categoria</h2>
+  <p class="nota">vw_margem_por_categoria</p>
+  <div class="tabela-scroll">
+    <table>
+      <thead><tr><th>Categoria</th><th class="num">Receita</th><th class="num">Custo</th><th class="num">Margem</th><th class="num">%</th></tr></thead>
+      <tbody>
+        {% for linha in categorias %}
+          <tr>
+            <td>{{ linha.categoria }}</td>
+            <td class="num">{{ linha.receita|moeda }}</td>
+            <td class="num">{{ linha.custo|moeda }}</td>
+            <td class="num">{{ linha.margem|moeda }}</td>
+            <td class="num">{{ linha.margem_percentual|pct }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="painel">
+  <h2>Livros com menor margem</h2>
+  <p class="nota">vw_margem_por_livro · um título vendido abaixo do custo é alerta de negócio, não falha de carga</p>
+  <table>
+    <thead><tr><th>Livro</th><th>Categoria</th><th class="num">Margem</th></tr></thead>
+    <tbody>
+      {% for linha in livros %}
+        <tr>
+          <td>{{ linha.titulo }}</td>
+          <td>{{ linha.categoria }}</td>
+          <td class="num">{{ linha.margem|moeda }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="painel">
+  <h2>Pareto dos livros</h2>
+  <p class="nota">vw_pareto_livros · classe A até atravessar 80% da receita, B até 95%, o restante é C</p>
+  <div class="tabela-scroll">
+    <table>
+      <thead>
+        <tr><th>Título</th><th>Categoria</th><th class="num">Receita</th><th class="num">Acumulado</th><th>Curva</th><th>Classe</th></tr>
+      </thead>
+      <tbody>
+        {% for linha in pareto %}
+          <tr>
+            <td>{{ linha.titulo }}</td>
+            <td>{{ linha.categoria }}</td>
+            <td class="num">{{ linha.receita|moeda }}</td>
+            <td class="num">{{ linha.percentual_acumulado|pct }}</td>
+            <td><div class="medidor"><span style="width: {{ ((linha.percentual_acumulado or 0) * 100)|round(1) }}%"></span></div></td>
+            <td><span class="selo selo-{{ linha.classe_abc|lower }}">{{ linha.classe_abc }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="painel">
+  <h2>Qualidade da carga</h2>
+  <h3>Operação · vw_qualidade_operacional</h3>
+  <table>
+    {% for linha in operacional %}
+      <tr>
+        <td>{{ linha.verificacao }}</td>
+        <td class="num">{{ linha.ocorrencias }}</td>
+        <td><span class="situacao {{ linha.situacao }}">{{ linha.situacao }}</span></td>
+      </tr>
+    {% endfor %}
+  </table>
+  <h3>Modelo estrela · vw_qualidade_modelo</h3>
+  <table>
+    {% for linha in modelo %}
+      <tr>
+        <td>{{ linha.verificacao }}</td>
+        <td class="num">{{ linha.ocorrencias }}</td>
+        <td><span class="situacao {{ linha.situacao }}">{{ linha.situacao }}</span></td>
+      </tr>
+    {% endfor %}
+  </table>
+  <h3>Entre os bancos · vw_qualidade_entre_bancos</h3>
+  <table>
+    {% for linha in entre %}
+      <tr>
+        <td>{{ linha.verificacao }}</td>
+        <td class="num">{{ linha.producao }} × {{ linha.homologacao }}</td>
+        <td><span class="situacao {{ linha.situacao }}">{{ linha.situacao }}</span></td>
+      </tr>
+    {% endfor %}
+  </table>
+  <p><a href="{{ url_for('pesquisa', fonte='vw_vendas_por_loja') }}">Abrir as vendas por loja na pesquisa</a></p>
+</section>
+{% endblock %}

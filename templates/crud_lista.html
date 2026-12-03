@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titulo %}{{ meta.rotulo }}{% endblock %}
+{% block conteudo %}
+<section class="painel">
+  <div class="acoes">
+    <h2 style="margin: 0;">{{ meta.rotulo }}</h2>
+    <a class="botao" href="{{ url_for('crud_novo', tabela=tabela) }}">{{ meta.novo }}</a>
+  </div>
+  <p class="nota">{{ meta.dica }}</p>
+  <div class="tabela-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          {% for nome in meta.lista %}
+            <th>{{ rotulos[nome] }}</th>
+          {% endfor %}
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for linha in linhas %}
+          <tr>
+            <td>{{ linha.id }}</td>
+            {% for nome in meta.lista %}
+              {% set tipo = tipos.get(nome, 'texto') %}
+              <td>
+                {% if nome in mapas %}
+                  {{ mapas[nome].get(linha[nome], '—') }}
+                {% elif tipo == 'moeda' %}
+                  {{ linha[nome]|moeda }}
+                {% elif tipo == 'desconto' %}
+                  {{ linha[nome]|desconto }}
+                {% elif tipo in ('data', 'datahora') %}
+                  {{ linha[nome]|data_br }}
+                {% elif nome == 'status' %}
+                  <span class="selo selo-{{ linha[nome]|lower }}">{{ linha[nome] }}</span>
+                {% else %}
+                  {{ linha[nome]|limpo }}
+                {% endif %}
+              </td>
+            {% endfor %}
+            <td class="linha-acoes">
+              <a href="{{ url_for('crud_editar', tabela=tabela, registro_id=linha.id) }}">Editar</a>
+              {% if tabela == 'cliente' %}
+                <a href="{{ url_for('versoes', registro_id=linha.id) }}">Versões</a>
+              {% endif %}
+              <form method="post" action="{{ url_for('crud_excluir', tabela=tabela, registro_id=linha.id) }}" onsubmit="return confirm('Excluir este registro?');">
+                <button class="perigo" type="submit">Excluir</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="{{ meta.lista|length + 2 }}">Nenhum registro.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

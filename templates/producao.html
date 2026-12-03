@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Produção{% endblock %}
+{% block conteudo %}
+<section class="painel">
+  <h2>Banco operacional</h2>
+  <p>Para a apresentação: mude a cidade de um cliente, inclua um item num pedido aberto e tente excluir um pedido faturado. A auditoria mostra o operador do topo da página.</p>
+</section>
+<div class="grade">
+  {% for cartao in cartoes %}
+    <a class="cartao" href="{{ url_for('crud_lista', tabela=cartao.nome) }}">
+      <strong>{{ cartao.rotulo }}</strong>
+      <span>{{ cartao.total }} registros</span>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

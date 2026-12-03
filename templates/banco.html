@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Banco{% endblock %}
+{% block conteudo %}
+<section class="painel">
+  <h2>Dois bancos, um sistema</h2>
+  <p><code>dados/producao.db</code> guarda a operação, os triggers, as views de carga e a comparação entre os bancos. <code>dados/homologacao.db</code> recebe o modelo estrela pelo script entregável e, num segundo script, as views da área de dados. O SQLite exige que a view fique no mesmo banco das tabelas que ela lê.</p>
+  <p><a class="botao" href="{{ url_for('entregavel') }}">Ver o script entregável</a></p>
+</section>
+{% for titulo, grupos, origem in [
+  ('Produção', producao, 'producao'),
+  ('Homologação', homologacao, 'homologacao')
+] %}
+  <section class="painel">
+    <h2>{{ titulo }}</h2>
+    {% for tipo, legenda in [('table', 'Tabelas'), ('view', 'Views'), ('trigger', 'Triggers')] %}
+      <h3>{{ legenda }} <span class="suave">{{ grupos[tipo]|length }}</span></h3>
+      <div class="lista-objetos">
+        {% for item in grupos[tipo] %}
+          <a href="{{ url_for('objeto', origem=origem, nome=item.nome) }}">
+            {{ item.nome }}
+            {% if item.definicao and 'homologacao.' in item.definicao %} · lê a homologação{% endif %}
+          </a>
+        {% else %}
+          <span class="suave">Nenhum objeto.</span>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </section>
+{% endfor %}
+{% endblock %}

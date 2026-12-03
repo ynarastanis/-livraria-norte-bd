@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Versões{% endblock %}
+{% block conteudo %}
+<section class="painel">
+  <h2>Versões de {{ cliente.nome }}</h2>
+  <p>A linha vigente mora em <code>cliente</code>. Cada cidade anterior fica em <code>cliente_versao</code>, gravada pelo trigger. Na carga, isso vira <code>dim_cliente</code>.</p>
+  <table>
+    <thead><tr><th>Versão</th><th>Cidade</th><th>UF</th><th>De</th><th>Até</th><th></th></tr></thead>
+    <tbody>
+      {% for linha in linhas %}
+        <tr>
+          <td>{{ linha.versao }}</td>
+          <td>{{ linha.cidade }}</td>
+          <td>{{ linha.uf }}</td>
+          <td>{{ linha.valido_de|data_br }}</td>
+          <td>{{ linha.valido_ate|data_br }}</td>
+          <td>{% if linha.vigente %}<span class="selo selo-faturado">vigente</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><a href="{{ url_for('crud_editar', tabela='cliente', registro_id=cliente.id) }}">Editar cliente</a></p>
+</section>
+{% endblock %}

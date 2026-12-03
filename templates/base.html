@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Início{% endblock %} · Livraria Norte</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <div>
+        <h1>Livraria Norte</h1>
+        <p>Laboratório de Banco de Dados II</p>
+      </div>
+      <div>
+        <div class="selo-rede">DOIS BANCOS</div>
+        <form class="operador" method="post" action="{{ url_for('operador') }}">
+          <input type="hidden" name="voltar" value="{{ request.full_path }}">
+          <label>Operador
+            <input name="operador" value="{{ session.get('operador', 'operador') }}" maxlength="40">
+          </label>
+          <button class="secundario" type="submit">usar</button>
+        </form>
+      </div>
+    </div>
+    <nav>
+      {% set atual = request.endpoint %}
+      <a class="{{ 'ativo' if atual == 'inicio' else '' }}" href="{{ url_for('inicio') }}">Início</a>
+      <a class="{{ 'ativo' if atual in ('banco', 'objeto', 'entregavel') else '' }}" href="{{ url_for('banco') }}">Banco</a>
+      <a class="{{ 'ativo' if atual == 'producao' else '' }}" href="{{ url_for('producao') }}">Produção</a>
+      <a class="{{ 'ativo' if atual == 'homologacao' else '' }}" href="{{ url_for('homologacao') }}">Homologação</a>
+      <a class="{{ 'ativo' if atual and atual.startswith('crud') else '' }}" href="{{ url_for('crud') }}">CRUD</a>
+      <a class="{{ 'ativo' if atual == 'pesquisa' else '' }}" href="{{ url_for('pesquisa') }}">Pesquisa</a>
+      <a class="{{ 'ativo' if atual == 'dados' else '' }}" href="{{ url_for('dados') }}">Área de dados</a>
+      <a class="{{ 'ativo' if atual == 'auditoria' else '' }}" href="{{ url_for('auditoria') }}">Auditoria</a>
+    </nav>
+  </header>
+  <main>
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, texto in mensagens %}
+        <p class="flash {{ categoria }}">{{ texto }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+    <p class="rodape">Views alimentam a homologação. Triggers cuidam da auditoria, do total do pedido, do pedido faturado e da versão do cliente.</p>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

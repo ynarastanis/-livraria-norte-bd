@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block titulo %}Pesquisa{% endblock %}
+{% block conteudo %}
+<section class="painel">
+  <h2>Relatório personalizado</h2>
+  <p>Escolha uma tabela ou uma view, marque os campos e, se quiser, filtre. O CSV usa ponto e vírgula e vírgula decimal.</p>
+  <form method="get">
+    <label>Fonte
+      <select name="fonte" onchange="this.form.submit()">
+        {% for grupo in grupos %}
+          <optgroup label="{{ grupo }}">
+            {% for ident, candidata in fontes.items() if candidata.grupo == grupo %}
+              <option value="{{ ident }}" {{ 'selected' if ident == fonte_id else '' }}>{{ candidata.rotulo }}</option>
+            {% endfor %}
+          </optgroup>
+        {% endfor %}
+      </select>
+    </label>
+  </form>
+</section>
+<section class="painel">
+  <form method="post">
+    <input type="hidden" name="fonte" value="{{ fonte_id }}">
+    <div class="acoes">
+      <h3 style="margin: 0;">Campos de {{ fonte.rotulo }}</h3>
+      <button class="secundario" type="button" onclick="marcarCampos(true)">Marcar todos</button>
+      <button class="secundario" type="button" onclick="marcarCampos(false)">Limpar</button>
+    </div>
+    <div class="campos" style="margin: 12px 0;">
+      {% for nome, coluna in fonte.colunas.items() %}
+        <label>
+          <input class="campo-relatorio" type="checkbox" name="campos" value="{{ nome }}"
+            {{ 'checked' if marcar_todos or nome in selecionados else '' }}>
+          {{ coluna.rotulo }}
+        </label>
+      {% endfor %}
+    </div>
+    <h3>Filtros</h3>
+    {% for indice in range(3) %}
+      <div class="filtros">
+        <select name="f_col_{{ indice }}">
+          <option value="">Sem filtro</option>
+          {% for nome, coluna in fonte.colunas.items() %}
+            <option value="{{ nome }}" {{ 'selected' if filtros[indice][0] == nome else '' }}>{{ coluna.rotulo }}</option>
+          {% endfor %}
+        </select>
+        <select name="f_op_{{ indice }}">
+          {% for codigo, legenda in operadores %}
+            <option value="{{ codigo }}" {{ 'selected' if filtros[indice][1] == codigo else '' }}>{{ legenda }}</option>
+          {% endfor %}
+        </select>
+        <input name="f_val_{{ indice }}" value="{{ filtros[indice][2] }}" placeholder="Valor">
+      </div>
+    {% endfor %}
+    <div class="acoes">
+      <button name="acao" value="montar" type="submit">Montar relatório</button>
+      <button class="secundario" name="acao" value="csv" type="submit">Exportar CSV</button>
+      <button class="secundario" name="acao" value="xlsx" type="submit">Exportar Excel</button>
+    </div>
+  </form>
+  {% if erro %}
+    <p class="flash erro">{{ erro }}</p>
+  {% endif %}
+  {% if colunas %}
+    <p class="nota">{{ linhas|length }} linha(s), no máximo 200 nesta tela. A exportação leva até 5000.</p>
+    <div class="tabela-scroll">
+      <table>
+        <thead>
+          <tr>
+            {% for nome in colunas %}
+              <th>{{ fonte.colunas[nome].rotulo }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for linha in linhas %}
+            <tr>
+              {% for valor in linha %}
+                {% set coluna = fonte.colunas[colunas[loop.index0]] %}
+                <td class="{{ 'num' if coluna.tipo in ('moeda', 'numero', 'percentual', 'desconto') else '' }}">
+                  {% if coluna.tipo == 'moeda' %}{{ valor|moeda }}
+                  {% elif coluna.tipo == 'percentual' %}{{ valor|pct }}
+                  {% elif coluna.tipo == 'desconto' %}{{ valor|desconto }}
+                  {% elif coluna.tipo in ('data', 'datahora') %}{{ valor|data_br }}
+                  {% elif colunas[loop.index0] == 'classe_abc' %}
+                    <span class="selo selo-{{ (valor or '')|lower }}">{{ valor|limpo }}</span>
+                  {% else %}{{ valor|limpo }}{% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% else %}
+            <tr><td colspan="{{ colunas|length }}">Nada encontrado.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
