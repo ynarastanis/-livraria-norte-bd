@@ -23,19 +23,3 @@ O mínimo pedido é dois assuntos, um deles views. Aqui:
 - **Triggers**, que auditam alterações, recalculam o total do pedido, impedem excluir pedido faturado e versionam o cliente quando a cidade muda.
 
 `dim_cliente` é SCD tipo 2. O fato aponta para a versão do cliente que valia na data da venda. O grão de `fato_venda` é o item de pedido faturado.
-
-## Como rodar
-
-No Windows, dê dois cliques em `iniciar.bat`. Ou, na pasta do projeto:
-
-```bash
-py -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python app.py
-```
-
-Abra http://127.0.0.1:5050
-
-Para recriar a demonstração, use o botão na página inicial. Para repetir só a carga da homologação, use o botão em Homologação ou na Área de dados.
-
-Os testes das regras ficam em `testes/testar_regras.py`.
